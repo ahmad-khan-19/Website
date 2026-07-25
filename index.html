@@ -779,6 +779,40 @@
   .reel-sound-toggle.is-muted .icon-muted{ display:block; }
   .reel-sound-toggle:not(.is-muted) .icon-unmuted{ display:block; }
 
+  /* ============ MODELS ============ */
+  .models-grid{
+    margin-top:56px;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+  }
+  @media (max-width:760px){
+    .models-grid{ grid-template-columns:1fr; }
+  }
+  .model-tile{
+    position:relative;
+    aspect-ratio:4/3;
+    overflow:hidden;
+    border:1px dashed var(--line-strong);
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 14px),
+      var(--void-soft);
+    opacity:0;
+    transform:translateY(40px) scale(0.98);
+  }
+  .model-tile img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  .model-tile:hover img{ transform:scale(1.06); }
+  .model-tile:hover{
+    border-color: rgba(215, 255, 43, 0.4);
+    box-shadow: 0 14px 40px -20px rgba(0, 0, 0, 0.7);
+  }
+
   /* ============ PROCESS ============ */
   .process{
     display:grid;
@@ -925,6 +959,7 @@
     <a href="#top" class="brand magnetic-target"><span class="dot"></span>AHMAD KHAN</a>
     <nav class="primary-links">
       <a href="#work" class="magnetic-target">Work</a>
+      <a href="#models" class="magnetic-target">Models</a>
       <a href="#about" class="magnetic-target">About</a>
       <a href="#process" class="magnetic-target">Process</a>
       <a href="#contact" class="magnetic-target">Contact</a>
@@ -937,6 +972,7 @@
 
   <div class="mobile-overlay" id="mobileOverlay">
     <a href="#work">Work</a>
+    <a href="#models">Models</a>
     <a href="#about">About</a>
     <a href="#process">Process</a>
     <a href="#contact">Contact</a>
@@ -1167,6 +1203,22 @@
     </div>
   </section>
 
+  <!-- ============ MODELS ============ -->
+  <section class="section" id="models">
+    <div class="wrap">
+      <h2 class="section-title text-reveal-trigger">
+        <span class="mask-line"><span class="mask-word">MODELS.</span></span>
+      </h2>
+
+      <div class="models-grid" id="modelsGrid">
+        <div class="model-tile"><img src="images/Untitled.webp" alt="Model render"></div>
+        <div class="model-tile"><img src="images/Untitled2.webp" alt="Model render"></div>
+        <div class="model-tile"><img src="images/Untitled3.webp" alt="Model render"></div>
+        <div class="model-tile"><img src="images/Untitled4.webp" alt="Model render"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ PROCESS ============ -->
   <section class="section" id="process">
     <div class="wrap">
@@ -1218,7 +1270,6 @@
       <div class="contact-actions" id="contactActions">
         <a href="mailto:your@email.com" class="btn btn--solid magnetic-target">Email Me →</a>
         <a href="#" class="btn btn--ghost magnetic-target">Upwork Profile →</a>
-      </div>
       </div>
     </div>
   </section>
@@ -1541,6 +1592,23 @@
       ease: "power4.out",
       scrollTrigger: {
         trigger: '#reelFrame',
+        start: "top 82%"
+      }
+    }
+  );
+
+  // 5c. Models Grid Reveal Engine
+  gsap.fromTo('.model-tile',
+    { opacity: 0, y: 40, scale: 0.98 },
+    {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      duration: 1,
+      ease: "power4.out",
+      stagger: 0.1,
+      scrollTrigger: {
+        trigger: '#modelsGrid',
         start: "top 82%"
       }
     }
