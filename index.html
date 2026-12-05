@@ -942,6 +942,73 @@
     }
     .mobile-overlay .nav-cta{ display:inline-flex; margin-top:10px; }
   }
+
+  /* ============ LIGHTBOX ============ */
+  .lightbox{
+    position:fixed; inset:0;
+    z-index:9000;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:14px;
+    padding:clamp(16px, 4vw, 48px);
+    background:rgba(10,10,12,0.92);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    opacity:0;
+    visibility:hidden;
+    transition:opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.35s;
+  }
+  .lightbox.is-open{
+    opacity:1;
+    visibility:visible;
+    transition:opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  }
+  .lightbox__frame{
+    position:relative;
+    border:1px solid var(--line-strong);
+    background:var(--void-soft);
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.8);
+    transform:translateY(14px) scale(0.97);
+    transition:transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .lightbox.is-open .lightbox__frame{ transform:translateY(0) scale(1); }
+  .lightbox__img{
+    display:block;
+    width:auto; height:auto;
+    max-width:min(92vw, 100%);
+    max-height:78vh;
+    object-fit:contain;
+  }
+  .lightbox__meta{
+    display:flex; gap:16px; align-items:center; justify-content:center;
+    font-family:var(--mono);
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--steel);
+  }
+  .lightbox__meta b{ color:var(--lime); font-weight:500; }
+  .lightbox__close{
+    position:absolute;
+    top:18px; right:18px;
+    width:42px; height:42px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(10,10,12,0.72);
+    border:1px solid var(--line-strong);
+    border-radius:50%;
+    color:var(--lime);
+    cursor:pointer;
+    transition:border-color .25s ease, background .25s ease, color .25s ease;
+  }
+  .lightbox__close:hover{
+    border-color:var(--lime);
+    background:var(--lime);
+    color:var(--void);
+  }
+  .lightbox__close svg{ width:18px; height:18px; }
+  @media (prefers-reduced-motion: reduce){
+    .lightbox, .lightbox__frame{ transition:none; }
+  }
 </style>
 </head>
 <body>
@@ -1289,6 +1356,20 @@
     <span>© 2026 AHMAD KHAN — 3D ARTIST</span>
     <span>ISLAMABAD, PK</span>
   </footer>
+
+  <!-- ============ LIGHTBOX ============ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
+    <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Close image">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="5" x2="19" y2="19"></line>
+        <line x1="19" y1="5" x2="5" y2="19"></line>
+      </svg>
+    </button>
+    <div class="lightbox__frame">
+      <img class="lightbox__img" id="lightboxImg" src="" alt="">
+    </div>
+    <p class="lightbox__meta"><span id="lightboxName"></span><b id="lightboxSize"></b></p>
+  </div>
 
 <script>
   // Ensure GSAP plugins are initialized
@@ -1643,6 +1724,56 @@
 
   // 8. Footer Reveal
   gsap.fromTo('#siteFooter', { opacity: 0 }, { opacity: 1, duration: 1, scrollTrigger: { trigger: '#siteFooter', start: "top 98%" } });
+
+  // ============ IMAGE LIGHTBOX ============
+  (function () {
+    const lightbox = document.getElementById('lightbox');
+    const lbImg    = document.getElementById('lightboxImg');
+    const lbName   = document.getElementById('lightboxName');
+    const lbSize   = document.getElementById('lightboxSize');
+    const lbClose  = document.getElementById('lightboxClose');
+    let lastFocus  = null;
+
+    function openLightbox(img) {
+      // Uses data-full if you ever add a separate full-size file, otherwise the image's own file
+      const src = img.dataset.full || img.currentSrc || img.src;
+      lastFocus = document.activeElement;
+      lbSize.textContent = '';
+      lbName.textContent = decodeURIComponent(src.split('/').pop().split('?')[0]);
+      lbImg.alt = img.alt || '';
+      lbImg.onload = () => {
+        lbSize.textContent = lbImg.naturalWidth + ' × ' + lbImg.naturalHeight;
+      };
+      lbImg.src = src;
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lbClose.focus({ preventScroll: true });
+    }
+
+    function closeLightbox() {
+      if (!lightbox.classList.contains('is-open')) return;
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+
+    // Open: portfolio tile images + model images (videos are not included)
+    document.addEventListener('click', (e) => {
+      const img = e.target.closest('.portfolio-tile img.tile-media, .model-tile img');
+      if (img) openLightbox(img);
+    });
+
+    // Close: X button, dark background, Esc key
+    lbClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
 </script>
 </body>
 </html>
